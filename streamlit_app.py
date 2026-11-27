@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import joblib
@@ -25,6 +26,10 @@ model = load_model()
 
 st.success("NBA model loaded!")
 
+st.subheader("Game information")
+
+game = st.text_input("Matchup (example: Lakers @ Celtics)")
+
 home_spread = st.number_input(
     "FanDuel HOME spread",
     value=0.0,
@@ -33,16 +38,20 @@ home_spread = st.number_input(
 )
 
 if st.button("PROJECT GAME"):
-    games = pd.DataFrame({"home_spread": [home_spread]})
-    prediction = float(model.predict(games)[0])
-
-    st.metric("Projected ATS Margin", f"{prediction:+.2f}")
-
-    if prediction >= 4.0:
-        st.success("QUALIFYING PICK: HOME")
-    elif prediction <= -4.0:
-        st.success("QUALIFYING PICK: AWAY")
+    if not game.strip():
+        st.warning("Enter the matchup first.")
     else:
-        st.warning("NO BET — below 4-point threshold")
+        games = pd.DataFrame({"home_spread": [home_spread]})
+        prediction = float(model.predict(games)[0])
+
+        st.subheader(game)
+        st.metric("Projected ATS Margin", f"{prediction:+.2f}")
+
+        if prediction >= 4.0:
+            st.success("QUALIFYING PICK: HOME")
+        elif prediction <= -4.0:
+            st.success("QUALIFYING PICK: AWAY")
+        else:
+            st.warning("NO BET — below 4-point threshold")
 
 st.caption("NBA Model v2.4 | 4.0-point qualifying threshold")
