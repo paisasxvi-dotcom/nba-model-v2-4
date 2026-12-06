@@ -137,7 +137,10 @@ selected_label = st.selectbox("Select a matchup", [game["label"] for game in sch
 selected_game = next(game for game in schedule if game["label"] == selected_label)
 
 st.subheader("2. FanDuel HOME spread")
-api_key = st.secrets.get("ODDS_API_KEY", "")
+try:
+    api_key = st.secrets["ODDS_API_KEY"]
+except Exception:
+    api_key = ""
 live_spread = None
 odds_updated = None
 
