@@ -58,5 +58,15 @@
     "projected_ats_margin": -3.1873,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
+  },
+  {
+    "game_date": "2026-12-06",
+    "matchup": "Los Angeles Lakers at Oklahoma City Thunder",
+    "home_team": "Oklahoma City Thunder",
+    "away_team": "Los Angeles Lakers",
+    "fanduel_home_spread": 2.5,
+    "projected_ats_margin": 1.5977,
+    "decision": "NO BET",
+    "model": "NBA v2.4 market-only"
   }
 ]
