@@ -41,16 +41,6 @@
   },
   {
     "game_date": "2026-12-06",
-    "matchup": "LA Clippers at Minnesota Timberwolves",
-    "home_team": "Minnesota Timberwolves",
-    "away_team": "LA Clippers",
-    "fanduel_home_spread": 0.0,
-    "projected_ats_margin": -3.1873,
-    "decision": "NO BET",
-    "model": "NBA v2.4 market-only"
-  },
-  {
-    "game_date": "2026-12-06",
     "matchup": "Los Angeles Lakers at Oklahoma City Thunder",
     "home_team": "Oklahoma City Thunder",
     "away_team": "Los Angeles Lakers",
@@ -66,6 +56,16 @@
     "away_team": "Sacramento Kings",
     "fanduel_home_spread": -13.5,
     "projected_ats_margin": 1.0758,
+    "decision": "NO BET",
+    "model": "NBA v2.4 market-only"
+  },
+  {
+    "game_date": "2026-12-06",
+    "matchup": "LA Clippers at Minnesota Timberwolves",
+    "home_team": "Minnesota Timberwolves",
+    "away_team": "LA Clippers",
+    "fanduel_home_spread": 7.5,
+    "projected_ats_margin": -0.2888,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
   }
