@@ -38,5 +38,15 @@
     "projected_ats_margin": 0.2001,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
+  },
+  {
+    "game_date": "2026-12-06",
+    "matchup": "Washington Wizards at New York Knicks",
+    "home_team": "New York Knicks",
+    "away_team": "Washington Wizards",
+    "fanduel_home_spread": -10.5,
+    "projected_ats_margin": 1.5634,
+    "decision": "NO BET",
+    "model": "NBA v2.4 market-only"
   }
 ]
