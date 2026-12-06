@@ -1,57 +1,67 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
 
-st.set_page_config(page_title="NBA Model v2.4", page_icon="🏀")
+st.set_page_config(page_title="NBA Model v2.4", page_icon="🏀", layout="centered")
 
 st.title("🏀 NBA Model v2.4")
-st.write("FanDuel spread projections")
+st.caption("FanDuel spread projections · Market-only model")
+st.info("PAPER TESTING ONLY — no real-money recommendations.")
 
-model_path = Path("nba_v2.4_market_only.joblib")
+MODEL_PATHS = [
+    Path("nba_v2.4_market_only.joblib"),
+    Path("models/nba_v2.4_market_only.joblib"),
+]
 
-if not model_path.exists():
-    model_path = Path("models/nba_v2.4_market_only.joblib")
-
-if not model_path.exists():
-    st.error("NBA model file not found.")
+model_path = next((path for path in MODEL_PATHS if path.is_file()), None)
+if model_path is None:
+    st.error("Market-only model file not found. Check the repository model file.")
     st.stop()
 
 @st.cache_resource
-def load_model():
-    return joblib.load(model_path)
+def load_model(path_string: str):
+    return joblib.load(path_string)
 
-model = load_model()
+try:
+    model = load_model(str(model_path))
+except Exception as exc:
+    st.error(f"Could not load the model: {exc}")
+    st.stop()
 
-st.success("NBA model loaded!")
+expected_features = list(getattr(model, "feature_names_in_", []))
+if expected_features != ["home_spread"]:
+    st.error("Model input check failed. This app requires the v2.4 market-only model with exactly one input: home_spread.")
+    st.stop()
+
+st.success("Market-only model loaded and input check passed.")
 
 st.subheader("Game information")
-
-game = st.text_input("Matchup (example: Lakers @ Celtics)")
-
+game = st.text_input("Matchup", placeholder="Example: Lakers @ Celtics")
 home_spread = st.number_input(
     "FanDuel HOME spread",
     value=0.0,
     step=0.5,
-    format="%.1f"
+    format="%.1f",
+    help="Enter the home team's sportsbook spread, including its sign."
 )
 
-if st.button("PROJECT GAME"):
+if st.button("PROJECT GAME", type="primary", use_container_width=True):
     if not game.strip():
         st.warning("Enter the matchup first.")
     else:
-        games = pd.DataFrame({"home_spread": [home_spread]})
-        prediction = float(model.predict(games)[0])
+        try:
+            inputs = pd.DataFrame({"home_spread": [float(home_spread)]})
+            prediction = float(model.predict(inputs)[0])
+            st.subheader(game.strip())
+            st.metric("Projected ATS Margin", f"{prediction:+.2f} points")
+            if prediction >= 4.0:
+                st.success("PAPER QUALIFIER: HOME")
+            elif prediction <= -4.0:
+                st.success("PAPER QUALIFIER: AWAY")
+            else:
+                st.warning("NO BET — below the 4.0-point threshold")
+        except Exception as exc:
+            st.error(f"Projection failed: {exc}")
 
-        st.subheader(game)
-        st.metric("Projected ATS Margin", f"{prediction:+.2f}")
-
-        if prediction >= 4.0:
-            st.success("QUALIFYING PICK: HOME")
-        elif prediction <= -4.0:
-            st.success("QUALIFYING PICK: AWAY")
-        else:
-            st.warning("NO BET — below 4-point threshold")
-
-st.caption("NBA Model v2.4 | 4.0-point qualifying threshold")
+st.caption("NBA v2.4 market-only · 4.0-point paper threshold · Market-aware model not connected.")
