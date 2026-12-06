@@ -2,6 +2,8 @@ import streamlit as st
 import pandas as pd
 import joblib
 import requests
+import base64
+import json
 from datetime import date
 from pathlib import Path
 
@@ -11,8 +13,59 @@ st.title("🏀 NBA Model v2.4")
 st.caption("FanDuel spread projections · Market-only model")
 st.info("PAPER TESTING ONLY — no real-money recommendations.")
 
+GITHUB_REPO = "paisasxvi-dotcom/nba-model-v2-4"
+GITHUB_LEDGER_PATH = "data/nba_v2_4_paper_ledger.json"
+
+def github_headers(token):
+    return {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+    }
+
+def load_permanent_ledger(token):
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_LEDGER_PATH}"
+    response = requests.get(url, headers=github_headers(token), timeout=20)
+    if response.status_code == 404:
+        return []
+    response.raise_for_status()
+    payload = response.json()
+    raw = base64.b64decode(payload["content"]).decode("utf-8")
+    return json.loads(raw)
+
+def save_permanent_ledger(token, records):
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_LEDGER_PATH}"
+    current = requests.get(url, headers=github_headers(token), timeout=20)
+    sha = None
+    if current.status_code == 200:
+        sha = current.json()["sha"]
+    elif current.status_code != 404:
+        current.raise_for_status()
+    body = {
+        "message": "Update NBA v2.4 paper ledger",
+        "content": base64.b64encode(
+            json.dumps(records, indent=2).encode("utf-8")
+        ).decode("ascii"),
+        "branch": "main"
+    }
+    if sha:
+        body["sha"] = sha
+    response = requests.put(url, headers=github_headers(token), json=body, timeout=20)
+    response.raise_for_status()
+    return True
+
+try:
+    github_token = st.secrets["GITHUB_TOKEN"]
+except Exception:
+    github_token = ""
+
 if "paper_ledger" not in st.session_state:
     st.session_state.paper_ledger = []
+    if github_token:
+        try:
+            st.session_state.paper_ledger = load_permanent_ledger(github_token)
+        except Exception as exc:
+            st.warning(f"Could not load permanent paper records from GitHub: {exc}")
 
 
 MODEL_PATHS = [
@@ -215,7 +268,14 @@ if st.button("PROJECT GAME", type="primary", use_container_width=True):
             if (row["game_date"], row["matchup"]) != key
         ]
         st.session_state.paper_ledger.append(record)
-        st.success("Projection saved to this session's paper ledger.")
+        if github_token:
+            try:
+                save_permanent_ledger(github_token, st.session_state.paper_ledger)
+                st.success("Projection saved permanently to GitHub paper records.")
+            except Exception as exc:
+                st.error(f"Projection is in this session, but permanent GitHub save failed: {exc}")
+        else:
+            st.warning("Projection saved only for this session. Add GITHUB_TOKEN to Streamlit Secrets for permanent storage.")
     except Exception as exc:
         st.error(f"Projection failed: {exc}")
 
@@ -230,7 +290,7 @@ if st.session_state.paper_ledger:
         mime="text/csv",
         use_container_width=True
     )
-    st.caption("Download the CSV to keep a permanent copy. The in-app session ledger resets when the app session restarts.")
+    st.caption("Permanent GitHub storage is active." if github_token else "Download the CSV to preserve a copy; permanent GitHub storage is not connected yet.")
 else:
     st.caption("No projections saved in this app session yet.")
 
