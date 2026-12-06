@@ -1,16 +1,6 @@
 [
   {
     "game_date": "2026-12-06",
-    "matchup": "Phoenix Suns at Houston Rockets",
-    "home_team": "Houston Rockets",
-    "away_team": "Phoenix Suns",
-    "fanduel_home_spread": -9.5,
-    "projected_ats_margin": -0.1928,
-    "decision": "NO BET",
-    "model": "NBA v2.4 market-only"
-  },
-  {
-    "game_date": "2026-12-06",
     "matchup": "Milwaukee Bucks at Utah Jazz",
     "home_team": "Utah Jazz",
     "away_team": "Milwaukee Bucks",
@@ -66,6 +56,16 @@
     "away_team": "LA Clippers",
     "fanduel_home_spread": 7.5,
     "projected_ats_margin": -0.2888,
+    "decision": "NO BET",
+    "model": "NBA v2.4 market-only"
+  },
+  {
+    "game_date": "2026-12-06",
+    "matchup": "Phoenix Suns at Houston Rockets",
+    "home_team": "Houston Rockets",
+    "away_team": "Phoenix Suns",
+    "fanduel_home_spread": -9.5,
+    "projected_ats_margin": -0.1928,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
   }
