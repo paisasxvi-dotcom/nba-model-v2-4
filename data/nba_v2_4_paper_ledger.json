@@ -64,8 +64,8 @@
     "matchup": "LA Clippers at Minnesota Timberwolves",
     "home_team": "Minnesota Timberwolves",
     "away_team": "LA Clippers",
-    "fanduel_home_spread": -8.0,
-    "projected_ats_margin": -0.3274,
+    "fanduel_home_spread": -7.5,
+    "projected_ats_margin": 0.0442,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
   }
