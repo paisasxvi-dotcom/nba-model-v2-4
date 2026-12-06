@@ -11,16 +11,6 @@
   },
   {
     "game_date": "2026-12-06",
-    "matchup": "Sacramento Kings at Denver Nuggets",
-    "home_team": "Denver Nuggets",
-    "away_team": "Sacramento Kings",
-    "fanduel_home_spread": -13.5,
-    "projected_ats_margin": 1.0758,
-    "decision": "NO BET",
-    "model": "NBA v2.4 market-only"
-  },
-  {
-    "game_date": "2026-12-06",
     "matchup": "Milwaukee Bucks at Utah Jazz",
     "home_team": "Utah Jazz",
     "away_team": "Milwaukee Bucks",
@@ -66,6 +56,16 @@
     "away_team": "Los Angeles Lakers",
     "fanduel_home_spread": 2.5,
     "projected_ats_margin": 1.5977,
+    "decision": "NO BET",
+    "model": "NBA v2.4 market-only"
+  },
+  {
+    "game_date": "2026-12-06",
+    "matchup": "Sacramento Kings at Denver Nuggets",
+    "home_team": "Denver Nuggets",
+    "away_team": "Sacramento Kings",
+    "fanduel_home_spread": -13.5,
+    "projected_ats_margin": 1.0758,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
   }
