@@ -28,5 +28,15 @@
     "projected_ats_margin": 0.4838,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
+  },
+  {
+    "game_date": "2026-12-06",
+    "matchup": "Orlando Magic at Cleveland Cavaliers",
+    "home_team": "Cleveland Cavaliers",
+    "away_team": "Orlando Magic",
+    "fanduel_home_spread": -2.5,
+    "projected_ats_margin": 0.2001,
+    "decision": "NO BET",
+    "model": "NBA v2.4 market-only"
   }
 ]
