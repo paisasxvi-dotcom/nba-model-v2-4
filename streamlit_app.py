@@ -11,6 +11,10 @@ st.title("🏀 NBA Model v2.4")
 st.caption("FanDuel spread projections · Market-only model")
 st.info("PAPER TESTING ONLY — no real-money recommendations.")
 
+if "paper_ledger" not in st.session_state:
+    st.session_state.paper_ledger = []
+
+
 MODEL_PATHS = [
     Path("nba_v2.4_market_only.joblib"),
     Path("models/nba_v2.4_market_only.joblib"),
@@ -184,15 +188,50 @@ if st.button("PROJECT GAME", type="primary", use_container_width=True):
     try:
         inputs = pd.DataFrame({"home_spread": [float(home_spread)]})
         prediction = float(model.predict(inputs)[0])
-        st.subheader(selected_game["label"])
-        st.metric("Projected ATS Margin", f"{prediction:+.2f} points")
         if prediction >= 4.0:
+            decision = "HOME"
             st.success("PAPER QUALIFIER: HOME")
         elif prediction <= -4.0:
+            decision = "AWAY"
             st.success("PAPER QUALIFIER: AWAY")
         else:
+            decision = "NO BET"
             st.warning("NO BET — below the 4.0-point threshold")
+        st.subheader(selected_game["label"])
+        st.metric("Projected ATS Margin", f"{prediction:+.2f} points")
+        record = {
+            "game_date": selected_date.isoformat(),
+            "matchup": selected_game["label"],
+            "home_team": selected_game["home"],
+            "away_team": selected_game["away"],
+            "fanduel_home_spread": float(home_spread),
+            "projected_ats_margin": round(prediction, 4),
+            "decision": decision,
+            "model": "NBA v2.4 market-only"
+        }
+        key = (record["game_date"], record["matchup"])
+        st.session_state.paper_ledger = [
+            row for row in st.session_state.paper_ledger
+            if (row["game_date"], row["matchup"]) != key
+        ]
+        st.session_state.paper_ledger.append(record)
+        st.success("Projection saved to this session's paper ledger.")
     except Exception as exc:
         st.error(f"Projection failed: {exc}")
+
+st.subheader("3. Paper ledger")
+if st.session_state.paper_ledger:
+    ledger_df = pd.DataFrame(st.session_state.paper_ledger)
+    st.dataframe(ledger_df, use_container_width=True, hide_index=True)
+    st.download_button(
+        "DOWNLOAD PAPER LEDGER (CSV)",
+        data=ledger_df.to_csv(index=False).encode("utf-8"),
+        file_name="nba_v2_4_paper_ledger.csv",
+        mime="text/csv",
+        use_container_width=True
+    )
+    st.caption("Download the CSV to keep a permanent copy. The in-app session ledger resets when the app session restarts.")
+else:
+    st.caption("No projections saved in this app session yet.")
 
 st.caption("NBA v2.4 market-only · 4.0-point paper threshold · Market-aware model not connected.")
