@@ -54,7 +54,6 @@ def fetch_nba_schedule(game_date: date):
             continue
         competition = competitions[0]
         status = competition.get("status", {}).get("type", {})
-        # Only future, not-yet-started games are eligible for projection.
         if status.get("state") != "pre":
             continue
         competitors = competition.get("competitors", [])
@@ -73,6 +72,51 @@ def fetch_nba_schedule(game_date: date):
         })
     return games
 
+@st.cache_data(ttl=120)
+def fetch_fanduel_spreads(api_key: str):
+    url = "https://api.the-odds-api.com/v4/sports/basketball_nba/odds"
+    response = requests.get(
+        url,
+        params={
+            "apiKey": api_key,
+            "regions": "us",
+            "markets": "spreads",
+            "bookmakers": "fanduel",
+            "oddsFormat": "american",
+            "dateFormat": "iso",
+        },
+        timeout=20,
+    )
+    response.raise_for_status()
+    return response.json()
+
+def find_fanduel_home_spread(odds_events, home_team, away_team):
+    norm = lambda value: " ".join(str(value).lower().replace(".", "").split())
+    for event in odds_events:
+        if norm(event.get("home_team")) != norm(home_team):
+            continue
+        if norm(event.get("away_team")) != norm(away_team):
+            continue
+        bookmaker = next(
+            (b for b in event.get("bookmakers", []) if b.get("key") == "fanduel"),
+            None
+        )
+        if not bookmaker:
+            continue
+        market = next(
+            (m for m in bookmaker.get("markets", []) if m.get("key") == "spreads"),
+            None
+        )
+        if not market:
+            continue
+        outcome = next(
+            (o for o in market.get("outcomes", []) if norm(o.get("name")) == norm(home_team)),
+            None
+        )
+        if outcome and outcome.get("point") is not None:
+            return float(outcome["point"]), bookmaker.get("last_update")
+    return None, None
+
 st.subheader("1. Upcoming NBA games")
 selected_date = st.date_input("Game date", value=date.today())
 try:
@@ -89,19 +133,49 @@ if not schedule:
     st.caption("Schedule source: ESPN scoreboard. Schedule refreshes every 5 minutes.")
     st.stop()
 
-labels = [game["label"] for game in schedule]
-selected_label = st.selectbox("Select a matchup", labels)
+selected_label = st.selectbox("Select a matchup", [game["label"] for game in schedule])
 selected_game = next(game for game in schedule if game["label"] == selected_label)
 
-st.subheader("2. FanDuel line")
-st.caption("The schedule is automatic. Enter the current FanDuel HOME spread manually; live sportsbook odds are not connected yet.")
-home_spread = st.number_input(
-    "FanDuel HOME spread",
-    value=0.0,
-    step=0.5,
-    format="%.1f",
-    help="Enter the home team's listed spread, including its sign."
-)
+st.subheader("2. FanDuel HOME spread")
+api_key = st.secrets.get("ODDS_API_KEY", "")
+live_spread = None
+odds_updated = None
+
+if api_key:
+    try:
+        odds_events = fetch_fanduel_spreads(api_key)
+        live_spread, odds_updated = find_fanduel_home_spread(
+            odds_events, selected_game["home"], selected_game["away"]
+        )
+    except requests.RequestException as exc:
+        st.warning(f"FanDuel odds feed is temporarily unavailable: {exc}")
+    except (ValueError, KeyError) as exc:
+        st.warning(f"FanDuel odds response could not be read: {exc}")
+
+if live_spread is not None:
+    st.success(f"FanDuel spread retrieved: HOME {live_spread:+.1f}")
+    if odds_updated:
+        st.caption(f"Bookmaker last updated: {odds_updated}")
+    home_spread = live_spread
+    use_manual = st.checkbox("Override with a manually entered FanDuel line")
+    if use_manual:
+        home_spread = st.number_input(
+            "Manual FanDuel HOME spread",
+            value=float(live_spread),
+            step=0.5,
+            format="%.1f"
+        )
+else:
+    if not api_key:
+        st.warning("Automatic FanDuel lines are ready to connect, but an Odds API key has not been added to Streamlit Secrets yet.")
+    else:
+        st.warning("No matching FanDuel spread was returned for this game. Enter the line manually if you have verified it in FanDuel.")
+    home_spread = st.number_input(
+        "Manually verified FanDuel HOME spread",
+        value=0.0,
+        step=0.5,
+        format="%.1f"
+    )
 
 if st.button("PROJECT GAME", type="primary", use_container_width=True):
     try:
