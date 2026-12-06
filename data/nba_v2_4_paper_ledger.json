@@ -18,5 +18,15 @@
     "projected_ats_margin": 1.0758,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
+  },
+  {
+    "game_date": "2026-12-06",
+    "matchup": "Milwaukee Bucks at Utah Jazz",
+    "home_team": "Utah Jazz",
+    "away_team": "Milwaukee Bucks",
+    "fanduel_home_spread": -3.5,
+    "projected_ats_margin": 0.4838,
+    "decision": "NO BET",
+    "model": "NBA v2.4 market-only"
   }
 ]
