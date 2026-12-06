@@ -21,16 +21,6 @@
   },
   {
     "game_date": "2026-12-06",
-    "matchup": "Washington Wizards at New York Knicks",
-    "home_team": "New York Knicks",
-    "away_team": "Washington Wizards",
-    "fanduel_home_spread": -10.5,
-    "projected_ats_margin": 1.5634,
-    "decision": "NO BET",
-    "model": "NBA v2.4 market-only"
-  },
-  {
-    "game_date": "2026-12-06",
     "matchup": "Los Angeles Lakers at Oklahoma City Thunder",
     "home_team": "Oklahoma City Thunder",
     "away_team": "Los Angeles Lakers",
@@ -66,6 +56,16 @@
     "away_team": "Phoenix Suns",
     "fanduel_home_spread": -9.5,
     "projected_ats_margin": -0.1928,
+    "decision": "NO BET",
+    "model": "NBA v2.4 market-only"
+  },
+  {
+    "game_date": "2026-12-06",
+    "matchup": "Washington Wizards at New York Knicks",
+    "home_team": "New York Knicks",
+    "away_team": "Washington Wizards",
+    "fanduel_home_spread": -10.5,
+    "projected_ats_margin": 1.5634,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
   }
