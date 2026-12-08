@@ -78,5 +78,15 @@
     "projected_ats_margin": -0.518,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
+  },
+  {
+    "game_date": "2026-12-08",
+    "matchup": "San Antonio Spurs at Memphis Grizzlies",
+    "home_team": "Memphis Grizzlies",
+    "away_team": "San Antonio Spurs",
+    "fanduel_home_spread": 8.5,
+    "projected_ats_margin": -0.0151,
+    "decision": "NO BET",
+    "model": "NBA v2.4 market-only"
   }
 ]
