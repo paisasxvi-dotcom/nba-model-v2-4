@@ -68,5 +68,15 @@
     "projected_ats_margin": -0.1928,
     "decision": "NO BET",
     "model": "NBA v2.4 market-only"
+  },
+  {
+    "game_date": "2026-12-08",
+    "matchup": "Boston Celtics at Atlanta Hawks",
+    "home_team": "Atlanta Hawks",
+    "away_team": "Boston Celtics",
+    "fanduel_home_spread": 4.5,
+    "projected_ats_margin": -0.518,
+    "decision": "NO BET",
+    "model": "NBA v2.4 market-only"
   }
 ]
